@@ -1,0 +1,79 @@
+---
+title: "The Heiss Family's 2026 memorized scriptures"
+subtitle: "The Old Testament"
+---
+
+```{=html}
+<div class="d-flex justify-content-center mb-3">
+  <div class="btn-group btn-group-toggle" data-toggle="buttons">
+    <input type="checkbox" class="btn-check" id="toggleDetails" autocomplete="off">
+    <label class="btn btn-outline-primary" for="toggleDetails">Show full scriptures</label>
+    
+    <input type="checkbox" class="btn-check" id="toggleSubtitles" autocomplete="off">
+    <label class="btn btn-outline-primary" for="toggleSubtitles">Show hints</label>
+  </div>
+</div>
+
+<div id="cards-container"></div>
+
+<script>
+    function toggleDetails() {
+        var details = document.getElementsByTagName('details');
+        for (var i = 0; i < details.length; i++) {
+            details[i].open = this.checked;
+        }
+        this.parentNode.classList.toggle('active', this.checked);
+        localStorage.setItem('toggleDetails', this.checked);
+    }
+
+    function toggleSubtitles() {
+        var subtitles = document.getElementsByClassName('card-subtitle');
+        for (var i = 0; i < subtitles.length; i++) {
+            subtitles[i].style.display = this.checked ? "" : "none";
+        }
+        this.parentNode.classList.toggle('active', this.checked);
+        localStorage.setItem('toggleSubtitles', this.checked);
+    }
+
+    function attachEventListeners() {
+        var toggleDetailsCheckbox = document.getElementById('toggleDetails');
+        var toggleSubtitlesCheckbox = document.getElementById('toggleSubtitles');
+
+        toggleDetailsCheckbox.removeEventListener('change', toggleDetails);
+        toggleSubtitlesCheckbox.removeEventListener('change', toggleSubtitles);
+
+        toggleDetailsCheckbox.addEventListener('change', toggleDetails);
+        toggleSubtitlesCheckbox.addEventListener('change', toggleSubtitles);
+
+        toggleDetailsCheckbox.checked = localStorage.getItem('toggleDetails') !== 'false';
+        toggleSubtitlesCheckbox.checked = localStorage.getItem('toggleSubtitles') !== 'false';
+
+        toggleDetailsCheckbox.dispatchEvent(new Event('change'));
+        toggleSubtitlesCheckbox.dispatchEvent(new Event('change'));
+    }
+
+    fetch('https://api.andrewheiss.com/scriptures_2026')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.text();
+        })
+        .then(data => {
+            document.getElementById('cards-container').innerHTML = data;
+            attachEventListeners();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('cards-container').innerHTML = `
+                <div class="alert alert-warning" role="alert">
+                    Sorry, the API is currently down. Please try again later.
+                </div>
+            `;
+        });
+</script>
+
+<div class="d-flex justify-content-center mt-3">
+  <p class="small"><a href="https://docs.google.com/spreadsheets/d/1kUzLMVobbS7jDKD4ym_oWPdf__1t5UaNV0GOR-XYSC0/edit#gid=0" target="_blank" rel="noopener noreferrer">Google Sheet &raquo;</a></p>
+</div>
+```

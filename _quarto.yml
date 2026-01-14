@@ -1,0 +1,14 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "The Heiss Family's 2025 memorized scriptures"
+  favicon: assets/favicon.png
+  search: false
+
+format:
+  html:
+    theme:
+      - zephyr
+      - custom.scss
